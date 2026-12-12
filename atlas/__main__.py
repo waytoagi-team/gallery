@@ -41,8 +41,14 @@ def main(argv=None):
     normalize.add_argument("--topic", required=True)
     normalize.add_argument("--raw", type=Path, required=True)
     normalize.add_argument("--output", type=Path, required=True)
+    from .export_launch_ops import add_export_arguments
+    export_cmd = commands.add_parser("export-launch-ops", help="Export discovery snapshots for model-launch-ops")
+    add_export_arguments(export_cmd)
     args = parser.parse_args(argv)
     try:
+        if args.command == "export-launch-ops":
+            from .export_launch_ops import run_cli
+            return run_cli(args)
         if args.command == "list":
             selected = [t.id for t in topics() if not args.enabled or t.spec["monitor"]["enabled"]]
             print(json.dumps(selected) if args.json else "\n".join(selected))
